@@ -1,0 +1,18 @@
+services:
+  ynab-exporter:
+    build: .
+    container_name: ynab-exporter
+    restart: unless-stopped
+    # Dokploy writes the app's env (YNAB_TOKEN, BUDGET_ID, INFLUXDB_TOKEN, ...) to .env.
+    env_file:
+      - path: .env
+    environment:
+      - INFLUXDB_HOST=${INFLUXDB_HOST:-http://influxdb:8181}
+      - INFLUXDB_DATABASE=${INFLUXDB_DATABASE:-ynab}
+      - TZ=${TZ:-Australia/Sydney}
+    networks:
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    external: true
