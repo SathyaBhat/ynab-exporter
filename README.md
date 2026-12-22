@@ -25,7 +25,7 @@ All amounts are in the budget's currency (YNAB milliunits ÷ 1000). Timestamps a
 | `category_month` | `category_id` | `name`, `group`, `budgeted`, `activity`, `balance`, `hidden`, `deleted` |
 | `sync` | `budget` | `success`, `mode` (`full`/`delta`/`failed`), `duration_ms`, `points`, `balance_mismatches` |
 
-`original_owed` is YNAB's original balance when the account has one, otherwise the most owed since the account's first transaction. `balance_mismatches` counts accounts whose rebuilt history doesn't end at YNAB's balance; it should be 0.
+`original_owed` is YNAB's original balance when the account has one, otherwise the starting balance plus any later balance adjustments (not interest), so `principal_paid` = `payments_total` − `interest_total`. `balance_mismatches` counts accounts whose rebuilt history doesn't end at YNAB's balance; it should be 0.
 
 ## Configuration
 

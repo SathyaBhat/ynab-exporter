@@ -124,22 +124,23 @@ export function accountSeries(account: Account, txns: TransactionSummary[], toda
   let balance = 0;
   let payments = 0;
   let interest = 0;
-  let maxOwed = 0;
+  let borrowed = 0; // opening balance and other adjustments, as an amount owed
   let i = 0;
   for (let date = entries[0].date; date <= last; date = addDays(date, 1)) {
     while (i < entries.length && entries[i].date === date) {
       const e = entries[i++];
       balance += e.amount;
       if (e.kind === 'payment') payments += e.amount;
-      if (e.kind === 'interest') interest -= e.amount;
+      else if (e.kind === 'interest') interest -= e.amount;
+      else borrowed -= e.amount;
     }
     result.days.push({ date, balance });
     if (result.loan) {
-      maxOwed = Math.max(maxOwed, -balance);
+      // owed = borrowed - (repayments - interest), so principal paid = borrowed - owed.
       result.loan.push({
         date,
         owed: -balance,
-        originalOwed: account.debt_original_balance ? Math.abs(account.debt_original_balance) : maxOwed,
+        originalOwed: account.debt_original_balance ? Math.abs(account.debt_original_balance) : borrowed,
         paymentsTotal: payments,
         interestTotal: interest,
         ratePercent: (valueOn(account.debt_interest_rates, date) ?? 0) / 1000,

@@ -58,10 +58,10 @@
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
-          "decimals": 0,
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 2,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -121,11 +121,11 @@
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
-          "decimals": 0,
           "color": {
             "mode": "fixed",
             "fixedColor": "green"
           },
+          "decimals": 2,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -185,11 +185,11 @@
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
-          "decimals": 0,
           "color": {
             "mode": "fixed",
             "fixedColor": "red"
           },
+          "decimals": 2,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -249,10 +249,10 @@
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
-          "decimals": 0,
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 2,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -312,7 +312,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
-          "decimals": 0,
           "color": {
             "mode": "palette-classic"
           },
@@ -385,10 +384,10 @@
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
-          "decimals": 0,
           "color": {
             "mode": "palette-classic"
           },
+          "displayName": "${__field.labels.name}",
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
@@ -449,10 +448,10 @@
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
-          "decimals": 0,
           "color": {
             "mode": "palette-classic"
           },
+          "displayName": "${__field.labels.name}",
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
@@ -509,10 +508,10 @@
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
-          "decimals": 0,
           "color": {
             "mode": "palette-classic"
-          }
+          },
+          "decimals": 2
         },
         "overrides": [
           {
@@ -578,66 +577,6 @@
     },
     {
       "id": 12,
-      "type": "timeseries",
-      "title": "Amount owed",
-      "datasource": {
-        "type": "influxdb",
-        "uid": "ynab-influx"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 38,
-        "w": 12,
-        "h": 9
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "influxdb",
-            "uid": "ynab-influx"
-          },
-          "rawQuery": true,
-          "editorMode": "code",
-          "format": "time_series",
-          "rawSql": "SELECT date_bin(INTERVAL '1 day', time) AS time, name, -last_value(balance ORDER BY time) AS owed\nFROM account_balance WHERE class = 'liability' AND closed = false AND deleted = false AND type IN ('mortgage','autoLoan','studentLoan','personalLoan','medicalDebt','otherDebt') AND time >= $__timeFrom AND time <= $__timeTo GROUP BY 1, account_id, name ORDER BY 1"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "currencyUSD",
-          "decimals": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": true,
-            "lineInterpolation": "stepAfter"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right",
-          "calcs": [
-            "lastNotNull",
-            "diff"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 13,
       "type": "table",
       "title": "Loan progress",
       "datasource": {
@@ -645,10 +584,10 @@
         "uid": "ynab-influx"
       },
       "gridPos": {
-        "x": 12,
+        "x": 0,
         "y": 38,
-        "w": 12,
-        "h": 9
+        "w": 24,
+        "h": 5
       },
       "targets": [
         {
@@ -666,10 +605,10 @@
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
-          "decimals": 0,
           "color": {
             "mode": "palette-classic"
-          }
+          },
+          "decimals": 2
         },
         "overrides": [
           {
@@ -724,20 +663,20 @@
       "options": {
         "showHeader": true
       },
-      "description": "Starting balance is the most owed since the account's first transaction. Interest includes YNAB's estimated monthly interest that it doesn't post as transactions."
+      "description": "Starting balance is the opening balance plus later balance adjustments. Principal paid is repayments minus interest. Interest includes YNAB's estimated monthly interest, which it doesn't post as transactions."
     },
     {
-      "id": 14,
+      "id": 13,
       "type": "timeseries",
-      "title": "Repayments vs interest (cumulative)",
+      "title": "Amount owed",
       "datasource": {
         "type": "influxdb",
         "uid": "ynab-influx"
       },
       "gridPos": {
         "x": 0,
-        "y": 47,
-        "w": 12,
+        "y": 43,
+        "w": 8,
         "h": 9
       },
       "targets": [
@@ -750,16 +689,77 @@
           "rawQuery": true,
           "editorMode": "code",
           "format": "time_series",
-          "rawSql": "SELECT date_bin(INTERVAL '1 day', time) AS time, name || ' repayments' AS series, last_value(payments_total ORDER BY time) AS value FROM loan WHERE closed = false AND deleted = false AND time >= $__timeFrom AND time <= $__timeTo GROUP BY 1, account_id, name\nUNION ALL\nSELECT date_bin(INTERVAL '1 day', time) AS time, name || ' interest' AS series, last_value(interest_total ORDER BY time) AS value FROM loan WHERE closed = false AND deleted = false AND time >= $__timeFrom AND time <= $__timeTo GROUP BY 1, account_id, name\nORDER BY 1"
+          "rawSql": "SELECT date_bin(INTERVAL '1 day', time) AS time, name, last_value(owed ORDER BY time) AS owed\nFROM loan WHERE closed = false AND deleted = false AND type IN ('mortgage','autoLoan','studentLoan','personalLoan','medicalDebt','otherDebt') AND time >= $__timeFrom AND time <= $__timeTo GROUP BY 1, account_id, name ORDER BY 1"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
-          "decimals": 0,
           "color": {
             "mode": "palette-classic"
           },
+          "displayName": "${__field.labels.name}",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true,
+            "lineInterpolation": "stepAfter"
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "diff"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Repayments vs interest (cumulative)",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ynab-influx"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 43,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "ynab-influx"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT date_bin(INTERVAL '1 day', time) AS time, name || ' repayments' AS series, last_value(payments_total ORDER BY time) AS value FROM loan WHERE closed = false AND deleted = false AND type IN ('mortgage','autoLoan','studentLoan','personalLoan','medicalDebt','otherDebt') AND time >= $__timeFrom AND time <= $__timeTo GROUP BY 1, account_id, name\nUNION ALL\nSELECT date_bin(INTERVAL '1 day', time) AS time, name || ' interest' AS series, last_value(interest_total ORDER BY time) AS value FROM loan WHERE closed = false AND deleted = false AND type IN ('mortgage','autoLoan','studentLoan','personalLoan','medicalDebt','otherDebt') AND time >= $__timeFrom AND time <= $__timeTo GROUP BY 1, account_id, name\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "displayName": "${__field.labels.series}",
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
@@ -795,9 +795,9 @@
         "uid": "ynab-influx"
       },
       "gridPos": {
-        "x": 12,
-        "y": 47,
-        "w": 12,
+        "x": 16,
+        "y": 43,
+        "w": 8,
         "h": 9
       },
       "targets": [
@@ -810,16 +810,16 @@
           "rawQuery": true,
           "editorMode": "code",
           "format": "time_series",
-          "rawSql": "SELECT date_bin(INTERVAL '1 day', time) AS time, name, last_value(rate_percent ORDER BY time) AS rate FROM loan WHERE closed = false AND deleted = false AND time >= $__timeFrom AND time <= $__timeTo GROUP BY 1, account_id, name ORDER BY 1"
+          "rawSql": "SELECT date_bin(INTERVAL '1 day', time) AS time, name, last_value(rate_percent ORDER BY time) AS rate FROM loan WHERE closed = false AND deleted = false AND type IN ('mortgage','autoLoan','studentLoan','personalLoan','medicalDebt','otherDebt') AND time >= $__timeFrom AND time <= $__timeTo GROUP BY 1, account_id, name ORDER BY 1"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "percent",
-          "decimals": 2,
           "color": {
             "mode": "palette-classic"
           },
+          "displayName": "${__field.labels.name}",
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
@@ -827,7 +827,8 @@
             "showPoints": "never",
             "spanNulls": true,
             "lineInterpolation": "stepAfter"
-          }
+          },
+          "decimals": 2
         },
         "overrides": []
       },
@@ -853,7 +854,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 56,
+        "y": 52,
         "w": 24,
         "h": 1
       },
@@ -869,7 +870,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 57,
+        "y": 53,
         "w": 24,
         "h": 8
       },
@@ -889,7 +890,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
-          "decimals": 0,
           "color": {
             "mode": "palette-classic"
           },
@@ -923,7 +923,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 65,
+        "y": 61,
         "w": 6,
         "h": 4
       },
@@ -943,11 +943,11 @@
       "fieldConfig": {
         "defaults": {
           "unit": "s",
-          "decimals": 0,
           "color": {
             "mode": "fixed",
             "fixedColor": "text"
           },
+          "decimals": 2,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -987,7 +987,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 65,
+        "y": 61,
         "w": 6,
         "h": 4
       },
@@ -1007,10 +1007,10 @@
       "fieldConfig": {
         "defaults": {
           "unit": "none",
-          "decimals": 0,
           "color": {
             "mode": "thresholds"
           },
+          "decimals": 2,
           "thresholds": {
             "mode": "absolute",
             "steps": [
